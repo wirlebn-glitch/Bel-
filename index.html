@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bel - Bloco de Notas</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --overlay: rgba(0, 0, 0, 0.4);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Fundo principal com a imagem fornecida */
+        .main-container {
+            background: url('https://rotten-fuchsia-bddzzf6lgo.edgeone.app/images.jpeg') no-repeat center center;
+            background-size: cover;
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dark-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay);
+            z-index: 1;
+        }
+
+        /* TELA 1: INICIAL */
+        #tela-inicial {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 80px 20px 60px;
+        }
+
+        .logo {
+            font-size: 4rem;
+            color: white;
+            font-weight: 800;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .btn-iniciar {
+            background: white;
+            color: #333;
+            padding: 18px 80px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            transition: 0.3s;
+        }
+
+        .btn-iniciar:active { transform: scale(0.95); }
+
+        /* TELA 2: BLOCO DE NOTAS */
+        #tela-app {
+            position: relative;
+            z-index: 3;
+            height: 100%;
+            background: #f1f2f6;
+            display: none; /* Escondido inicialmente */
+            flex-direction: column;
+        }
+
+        header {
+            background: white;
+            padding: 40px 20px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        header h2 { margin: 0; color: var(--primary); }
+
+        .lista-notas {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .nota-item {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .nota-item h3 { margin: 0 0 5px; font-size: 1.1rem; }
+        .nota-item p { margin: 0; color: #666; font-size: 0.9rem; }
+        .nota-item .data { font-size: 0.7rem; color: var(--primary); display: block; margin-top: 8px; }
+
+        /* EDITOR DE NOTA */
+        #tela-editor {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            z-index: 10;
+            display: none;
+            flex-direction: column;
+        }
+
+        .editor-header {
+            padding: 40px 20px 15px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #eee;
+        }
+
+        .editor-corpo {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-corpo input {
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .editor-corpo textarea {
+            border: none;
+            flex: 1;
+            font-size: 1.1rem;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-text { background: none; border: none; color: var(--primary); font-weight: bold; font-size: 1rem; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="dark-overlay"></div>
+
+        <section id="tela-inicial">
+            <div class="logo">Bel</div>
+            <button class="btn-iniciar" onclick="abrirApp()">Iniciar</button>
+        </section>
+
+        <section id="tela-app">
+            <header>
+                <h2>Minhas Notas</h2>
+                <button class="btn-text" onclick="fecharApp()">Sair</button>
+            </header>
+            
+            <div class="lista-notas" id="container-notas">
+                </div>
+
+            <button class="fab" onclick="abrirEditor()">+</button>
+        </section>
+
+        <section id="tela-editor">
+            <div class="editor-header">
+                <button class="btn-text" onclick="cancelarEdicao()">Cancelar</button>
+                <button class="btn-text" onclick="salvarNota()">Pronto</button>
+            </div>
+            <div class="editor-corpo">
+                <input type="text" id="titulo-nota" placeholder="Título">
+                <textarea id="texto-nota" placeholder="Comece a escrever..."></textarea>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let notas = JSON.parse(localStorage.getItem('bel_notas')) || [];
+
+        function abrirApp() {
+            document.getElementById('tela-app').style.display = 'flex';
+            renderizarNotas();
+        }
+
+        function fecharApp() {
+            document.getElementById('tela-app').style.display = 'none';
+        }
+
+        function abrirEditor() {
+            document.getElementById('tela-editor').style.display = 'flex';
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('tela-editor').style.display = 'none';
+            limparCampos();
+        }
+
+        function limparCampos() {
+            document.getElementById('titulo-nota').value = '';
+            document.getElementById('texto-nota').value = '';
+        }
+
+        function salvarNota() {
+            const titulo = document.getElementById('titulo-nota').value.trim();
+            const texto = document.getElementById('texto-nota').value.trim();
+            
+            if (titulo === '' && texto === '') return cancelarEdicao();
+
+            const agora = new Date();
+            const dataStr = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+            const novaNota = { titulo: titulo || 'Sem título', texto, data: dataStr };
+            notas.unshift(novaNota);
+            
+            localStorage.setItem('bel_notas', JSON.stringify(notas));
+            
+            cancelarEdicao();
+            renderizarNotas();
+        }
+
+        function renderizarNotas() {
+            const container = document.getElementById('container-notas');
+            container.innerHTML = '';
+
+            if (notas.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; margin-top:40px;">Nenhuma nota ainda.</p>';
+                return;
+            }
+
+            notas.forEach((nota, index) => {
+                const div = document.createElement('div');
+                div.className = 'nota-item';
+                div.innerHTML = `
+                    <h3>${nota.titulo}</h3>
+                    <p>${nota.texto.substring(0, 40)}${nota.texto.length > 40 ? '...' : ''}</p>
+                    <span class="data">${nota.data}</span>
+                    <button onclick="excluirNota(${index})" style="background:none; border:none; color:red; font-size:0.7rem; padding:0; margin-top:5px; cursor:pointer;">Excluir</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function excluirNota(index) {
+            if (confirm("Deseja apagar esta nota?")) {
+                notas.splice(index, 1);
+                localStorage.setItem('bel_notas', JSON.stringify(notas));
+                renderizarNotas();
+            }
+        }
+    </script>
+</body>
+</html>
